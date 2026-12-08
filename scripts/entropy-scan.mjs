@@ -63,9 +63,10 @@ let allText = [];
 
 for (const file of files) {
   const source = readFileSync(file, "utf8");
-  allText.push(source);
   const lines = source.split("\n");
   totalLines += lines.length;
+  // accumulate only while the unused-export pass can still run (60k-line gate)
+  if (totalLines <= 60000) allText.push(source);
   for (const line of lines) {
     const t = line.trim();
     if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("#")) commentLines++;

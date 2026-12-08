@@ -3,6 +3,7 @@
 // "simplify" away a deliberate fix
 // usage: node scripts/chronicle.mjs <file> [start] [end]
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 
 function git(args) {
   try {
@@ -18,18 +19,23 @@ if (!file) {
   process.exit(2);
 }
 
-if (!existsSafe(file)) {
+if (!existsSync(file)) {
   console.error(`✗ spare:chronicle — ${file} does not exist`);
   process.exit(1);
 }
 
-function existsSafe(p) {
+const tracked = (() => {
   try {
-    execFileSync("git", ["ls-files", "--error-unmatch", p], { stdio: "pipe" });
+    execFileSync("git", ["ls-files", "--error-unmatch", file], { stdio: ["pipe", "pipe", "pipe"] });
     return true;
   } catch {
     return false;
   }
+})();
+
+if (!tracked) {
+  console.log(`✓ spare:chronicle — ${file} exists but is not tracked by git (no history available)`);
+  process.exit(0);
 }
 
 const range = startArg ? `-L${startArg},${endArg ?? startArg}:` : null;
@@ -42,7 +48,10 @@ if (range) {
 } else {
   blameOut = git(["blame", "--", file]);
 }
-const shas = [...new Set(blameOut.match(/^[0-9a-f]{7,}/gm ?? []))].slice(0, 20);
+// blame marks the repo's boundary (first) commit with a leading `^` — strip
+// it or single-commit repos report an empty history
+const blameClean = blameOut.replace(/^\^/gm, "");
+const shas = [...new Set(blameClean.match(/^[0-9a-f]{7,}/gm) ?? [])].slice(0, 20);
 
 const commits = [];
 for (const sha of shas) {

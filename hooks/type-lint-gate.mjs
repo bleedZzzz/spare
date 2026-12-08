@@ -3,6 +3,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
 const WIN = process.platform === "win32";
+// bound every gate run: a hung typechecker must not freeze a Stop hook forever
+const GATE_TIMEOUT = Number(process.env.SPARE_GATE_TIMEOUT ?? 600_000);
 
 function readPkg() {
   if (!existsSync("package.json")) return {};
@@ -57,7 +59,15 @@ for (const check of checks) {
   const result = spawnSync(check.cmd, check.args, {
     stdio: "inherit",
     shell: WIN, // npx is a .cmd shim on Windows
+    timeout: GATE_TIMEOUT,
   });
+  if (result.status === null || result.error?.signal === "SIGTERM" || result.signal === "SIGTERM") {
+    // spawnSync timeout or external kill — on Windows the killed shell may not
+    // surface a signal, so a null status is treated as the timeout case
+    console.error(`✗ spare:type-lint-gate — ${check.name} timed out or terminated after ${Math.round(GATE_TIMEOUT / 1000)}s`);
+    failed = true;
+    continue;
+  }
   if (result.status !== 0) {
     console.error(`✗ spare:type-lint-gate — ${check.name} failed`);
     failed = true;

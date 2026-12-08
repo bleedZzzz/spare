@@ -3,6 +3,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
 const WIN = process.platform === "win32";
+// bound every gate run: a hung suite must not freeze a Stop hook forever
+const GATE_TIMEOUT = Number(process.env.SPARE_GATE_TIMEOUT ?? 600_000);
 
 function detectRunner() {
   if (existsSync("package.json")) {
@@ -42,7 +44,14 @@ console.log(`→ spare:test-gate — running ${runner.via}`);
 const result = spawnSync(runner.cmd, runner.args, {
   stdio: "inherit",
   shell: WIN, // npm/pnpm are .cmd shims on Windows
+  timeout: GATE_TIMEOUT,
 });
+if (result.status === null || result.error?.signal === "SIGTERM" || result.signal === "SIGTERM") {
+  // spawnSync timeout or external kill — on Windows the killed shell may not
+  // surface a signal, so a null status is treated as the timeout case
+  console.error(`✗ spare:test-gate — timed out or terminated after ${Math.round(GATE_TIMEOUT / 1000)}s`);
+  process.exit(1);
+}
 if (result.status !== 0) {
   console.error(`✗ spare:test-gate — tests failed (exit ${result.status ?? 1})`);
   process.exit(result.status ?? 1);
