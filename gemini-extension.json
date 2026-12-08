@@ -1,0 +1,6 @@
+{
+  "name": "spare",
+  "version": "0.1.0",
+  "description": "Whisper-quiet engineering skills for AI coding harnesses: 56 skills, 12 subagents, deterministic hooks.",
+  "contextFileName": "GEMINI.md"
+}

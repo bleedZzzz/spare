@@ -1,0 +1,14 @@
+{
+  "name": "spare",
+  "owner": {
+    "name": "spare"
+  },
+  "plugins": [
+    {
+      "name": "spare",
+      "source": "./",
+      "description": "Whisper-quiet engineering skills for AI coding harnesses: 56 skills, 12 subagents, deterministic hooks.",
+      "version": "0.1.0"
+    }
+  ]
+}
