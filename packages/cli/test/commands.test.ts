@@ -53,7 +53,7 @@ describe("init", () => {
 
     const claudeMd = fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8");
     expect(claudeMd).toContain(ROUTER_START);
-    expect(claudeMd).toContain("`core` (");
+    expect(claudeMd).toContain("- core:");
 
     const manifest = readManifest(root)!;
     expect(manifest.skills).toHaveLength(16);

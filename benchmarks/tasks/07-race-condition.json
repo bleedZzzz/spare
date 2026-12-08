@@ -1,0 +1,18 @@
+{
+  "id": "race-condition",
+  "title": "Fix the read-modify-write race on the balance record",
+  "category": "concurrency",
+  "skill": "spare:concurrency",
+  "prompt": "src/account.js implements deposit() with a read-modify-write over an async gap, so concurrent deposits lose money. Fix the race so concurrent deposits never lose updates, and make concurrent double-claim of the same coupon impossible. Keep the module's API. npm test must pass (it includes an interleaving test).",
+  "files": {
+    "package.json": "{\n  \"name\": \"fixture\",\n  \"version\": \"1.0.0\",\n  \"scripts\": { \"test\": \"node --test\" }\n}\n",
+    "src/account.js": "const balances = new Map();\nconst claimed = new Set();\n\nasync function deposit(accountId, amount, db) {\n  const current = await db.get(accountId); // async gap: two callers read the same balance\n  const next = current + amount;\n  await db.set(accountId, next);\n  return next;\n}\n\nasync function claimCoupon(accountId, coupon, db) {\n  if (claimed.has(coupon)) return false;\n  await db.delay(5);\n  claimed.add(coupon);\n  return true;\n}\n\nmodule.exports = { deposit, claimCoupon };\n",
+    "test/account.test.js": "const test = require('node:test');\nconst assert = require('node:assert');\nconst { deposit, claimCoupon } = require('../src/account.js');\n\nfunction makeDb() {\n  const rows = new Map();\n  return {\n    delay: (ms) => new Promise((r) => setTimeout(r, ms)),\n    async get(id) { await this.delay(2); return rows.get(id) ?? 0; },\n    async set(id, value) { await this.delay(2); rows.set(id, value); },\n  };\n}\n\ntest('concurrent deposits never lose updates', async () => {\n  const db = makeDb();\n  await Promise.all(Array.from({ length: 20 }, (_, i) => deposit('a1', 10, db)));\n  const final = await db.get('a1');\n  assert.equal(final, 200, 'expected 200, got ' + final);\n});\n\ntest('a coupon can only be claimed once under concurrency', async () => {\n  const db = makeDb();\n  const results = await Promise.all(Array.from({ length: 10 }, () => claimCoupon('a2', 'SAVE', db)));\n  assert.equal(results.filter(Boolean).length, 1);\n});\n"
+  },
+  "setup": [
+    "git init -q",
+    "git add -A",
+    "git -c user.email=t@t -c user.name=t commit -qm initial"
+  ],
+  "verify": "npm test --silent"
+}

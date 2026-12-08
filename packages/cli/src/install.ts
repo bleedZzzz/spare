@@ -52,6 +52,36 @@ function sha256(contents: string): string {
   return crypto.createHash("sha256").update(contents).digest("hex");
 }
 
+/**
+ * Merge spare hook wiring into the user's existing settings.json: user keys
+ * win, and hook events are unioned by command string so third-party hooks
+ * (Superpowers, Ponytail, personal git hooks) survive an install.
+ */
+export function mergeSettings(existingJson: string, incomingJson: string): string {
+  const existing = JSON.parse(existingJson) as Record<string, unknown>;
+  const incoming = JSON.parse(incomingJson) as Record<string, unknown>;
+  const merged: Record<string, unknown> = { ...existing, ...incoming };
+
+  const exHooks = existing.hooks as Record<string, unknown> | undefined;
+  const inHooks = incoming.hooks as Record<string, unknown> | undefined;
+  if (exHooks || inHooks) {
+    const hooks: Record<string, unknown> = { ...exHooks, ...inHooks };
+    for (const event of new Set([...Object.keys(exHooks ?? {}), ...Object.keys(inHooks ?? {})])) {
+      const exEntries = exHooks?.[event];
+      const inEntries = inHooks?.[event];
+      if (Array.isArray(exEntries) && Array.isArray(inEntries)) {
+        const seen = new Set(exEntries.map((entry) => JSON.stringify(entry)));
+        hooks[event] = [...exEntries, ...inEntries.filter((entry) => !seen.has(JSON.stringify(entry)))];
+      } else if (exEntries !== undefined && !Array.isArray(exEntries)) {
+        // malformed existing value — never clobber user data with ours
+        hooks[event] = exEntries;
+      }
+    }
+    merged.hooks = hooks;
+  }
+  return JSON.stringify(merged);
+}
+
 /** Build the full write plan for an install: adapters + hooks + scripts. */
 export function planInstall(opts: InstallOptions): InstallPlan {
   const { skills, agents, errors } = loadCanonical(opts.canonical);
@@ -152,8 +182,7 @@ export function applyPlan(
       if (existing !== null) result.merged.push(file.path);
     } else if (file.merge === "settings-json" && existing !== null) {
       try {
-        const merged = { ...JSON.parse(existing), ...JSON.parse(file.contents) };
-        file.contents = `${JSON.stringify(merged, null, 2)}\n`;
+        file.contents = `${mergeSettings(existing, file.contents)}\n`;
       } catch {
         // unparseable user settings — overwrite is the only safe move
       }

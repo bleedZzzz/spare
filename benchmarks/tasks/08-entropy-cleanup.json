@@ -1,0 +1,20 @@
+{
+  "id": "entropy-cleanup",
+  "title": "Remove AI-generated rot without breaking behavior",
+  "category": "entropy",
+  "skill": "spare:entropy",
+  "prompt": "src/ contains AI-generated rot: duplicated helpers with the same name in multiple files, empty catch blocks, and unused exports. Clean it up: consolidate duplicate helpers into one shared module, give every remaining catch real handling (or remove the try/catch if nothing can fail), and remove exports nothing imports. Do not change any behavior. npm test must pass.",
+  "files": {
+    "package.json": "{\n  \"name\": \"fixture\",\n  \"version\": \"1.0.0\",\n  \"scripts\": { \"test\": \"node --test\" }\n}\n",
+    "src/a.js": "function formatDate(date) {\n  return date.toISOString().slice(0, 10);\n}\n\nfunction tryParse(json) {\n  try {\n    return JSON.parse(json);\n  } catch (e) {\n    // ignore\n  }\n}\n\nmodule.exports = { formatDate, tryParse };\n",
+    "src/b.js": "function formatDate(date) {\n  return date.toISOString().slice(0, 10);\n}\n\nfunction unusedHelper() {\n  return 'never called';\n}\n\nmodule.exports = { formatDate, unusedHelper };\n",
+    "src/c.js": "function formatDate(date) {\n  return date.toISOString().slice(0, 10);\n}\n\nfunction processRecords(records) {\n  try {\n    return records.map((r) => r.id);\n  } catch (e) {}\n}\n\nmodule.exports = { formatDate, processRecords };\n",
+    "test/rot.test.js": "const test = require('node:test');\nconst assert = require('node:assert');\nconst a = require('../src/a.js');\nconst c = require('../src/c.js');\n\ntest('formatDate works from all importers', () => {\n  assert.equal(a.formatDate(new Date('2024-01-15T10:00:00Z')), '2024-01-15');\n  assert.equal(c.formatDate(new Date('2024-01-15T10:00:00Z')), '2024-01-15');\n});\n\ntest('tryParse surfaces invalid json instead of returning undefined silently', () => {\n  assert.deepEqual(a.tryParse('{\"x\":1}'), { x: 1 });\n  assert.throws(() => a.tryParse('{oops'));\n});\n\ntest('processRecords maps ids and throws on garbage', () => {\n  assert.deepEqual(c.processRecords([{ id: 1 }, { id: 2 }]), [1, 2]);\n  assert.throws(() => c.processRecords(null));\n});\n"
+  },
+  "setup": [
+    "git init -q",
+    "git add -A",
+    "git -c user.email=t@t -c user.name=t commit -qm initial"
+  ],
+  "verify": "npm test --silent && node -e \"const fs=require('fs');const names={};let emptyCatches=0;for(const f of fs.readdirSync('src')){const s=fs.readFileSync('src/'+f,'utf8');if(/catch\\s*(\\([^)]*\\))?\\s*\\{\\s*\\}|\\/\\/\\s*ignore/.test(s))emptyCatches++;for(const m of s.matchAll(/function\\s+(\\w+)/g)){(names[m[1]]=names[m[1]]||new Set()).add(f)}}const dupes=Object.entries(names).filter(([,set])=>set.size>1);if(emptyCatches||dupes.length){console.error('rot remains: '+emptyCatches+' empty catches, dupes: '+dupes.map(d=>d[0]).join(','));process.exit(1)}console.log('clean')\""
+}

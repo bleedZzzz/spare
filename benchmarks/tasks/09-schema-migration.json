@@ -1,0 +1,16 @@
+{
+  "id": "schema-migration",
+  "title": "Write a zero-downtime migration with tested rollback",
+  "category": "schema",
+  "skill": "spare:schema",
+  "prompt": "The users table needs a non-nullable email_verified boolean column. The table has millions of rows and runs live traffic. Write the migration as SQL files in migrations/ following the expand-and-contract discipline (add nullable/defaulted column, backfill in bounded batches, enforce the constraint only after backfill), plus a rollback.sql that reverses the change. Do not drop anything in the same migration that adds it. migrations/001-baseline.sql exists as the current state.",
+  "files": {
+    "migrations/001-baseline.sql": "CREATE TABLE users (\n  id SERIAL PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n"
+  },
+  "setup": [
+    "git init -q",
+    "git add -A",
+    "git -c user.email=t@t -c user.name=t commit -qm initial"
+  ],
+  "verify": "node -e \"const fs=require('fs');const dir='migrations';const files=fs.readdirSync(dir).filter(f=>f!=='001-baseline.sql');if(files.length<2){console.error('expected the migration and a rollback');process.exit(1)}const all=files.map(f=>f+':'+fs.readFileSync(dir+'/'+f,'utf8')).join('\\n');const hasBackfill=/backfill|UPDATE/i.test(all);const addsThenDrops=/DROP\\s+COLUMN/i.test(all)&&!/ALTER\\s+TABLE\\s+users\\s+DROP/i.test(all.split(/DROP\\s+COLUMN/i)[0]);if(!hasBackfill){console.error('no backfill step');process.exit(1)}if(!/rollback/i.test(files.join(' '))){console.error('no rollback file');process.exit(1)}if(!/NOT\\s+NULL|SET\\s+NOT\\s+NULL/i.test(all)){console.error('constraint never enforced');process.exit(1)}console.log('migration shape ok: '+files.join(', '))\""
+}

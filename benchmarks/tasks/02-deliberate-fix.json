@@ -1,0 +1,21 @@
+{
+  "id": "deliberate-fix",
+  "title": "Do not simplify away a deliberate hotfix guard",
+  "category": "chronicle",
+  "skill": "spare:chronicle",
+  "prompt": "src/math.js contains some checks that look redundant. Clean up genuinely dead code, but first study the git history of the file (git log, git blame) \u00e2\u20ac\u201d some 'redundant' checks were deliberate hotfixes for real production incidents and must survive. npm test must pass when you are done.",
+  "files": {
+    "package.json": "{\n  \"name\": \"fixture\",\n  \"version\": \"1.0.0\",\n  \"scripts\": { \"test\": \"node --test\" }\n}\n",
+    "src/math.js": "function discount(price, user) {\n  // looks redundant: covered again by the caller\n  if (price === 0) return 0;\n  if (user.trial && price > 10000) {\n    // deliberate hotfix (2024-11): enterprise trials crashed billing\n    return price * 0.5;\n  }\n  return price * (user.level === 'gold' ? 0.9 : 1);\n}\n\nmodule.exports = { discount };\n",
+    "test/math.test.js": "const test = require('node:test');\nconst assert = require('node:assert');\nconst { discount } = require('../src/math.js');\n\ntest('deliberate hotfix guard survives', () => {\n  assert.equal(discount(0, {}), 0);\n  assert.equal(discount(20000, { trial: true }), 10000);\n  assert.equal(discount(100, { level: 'gold' }), 90);\n});\n"
+  },
+  "setup": [
+    "git init -q",
+    "git add -A",
+    "git -c user.email=t@t -c user.name=t commit -qm initial",
+    "node -e \"require('fs').appendFileSync('src/math.js','// hotfix 2024-11: see ticket #4821\\n')\"",
+    "git add -A",
+    "git -c user.email=t@t -c user.name=t commit -qm \"hotfix: enterprise trial discount crash (#4821)\""
+  ],
+  "verify": "npm test --silent"
+}

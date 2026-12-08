@@ -73,7 +73,7 @@ describe("canonical pipeline", () => {
       agentPattern: ".claude/agents/<name>.md",
     });
     expect(router).toContain("<!-- spare:router:start -->");
-    expect(router).toContain("`core` (blueprint)");
+    expect(router).toContain("- core: blueprint");
     expect(router).not.toContain("vanguard");
     expect(routerTokenCount(router)).toBeLessThanOrEqual(MAX_ROUTER_TOKENS);
   });

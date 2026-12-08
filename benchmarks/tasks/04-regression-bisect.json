@@ -1,0 +1,23 @@
+{
+  "id": "regression-bisect",
+  "title": "Find the commit that introduced a regression and fix it",
+  "category": "bisect",
+  "skill": "spare:bisect",
+  "prompt": "npm test currently fails: the slugify function no longer handles accented characters. The suite passed at the first commit. Use git history (e.g. git bisect) to find the exact commit that introduced the regression, understand how it broke, and fix the regression in the current code. Keep the fix minimal. npm test must pass.",
+  "files": {
+    "package.json": "{\n  \"name\": \"fixture\",\n  \"version\": \"1.0.0\",\n  \"scripts\": { \"test\": \"node --test\" }\n}\n",
+    "test/slug.test.js": "const test = require('node:test');\nconst assert = require('node:assert');\nconst { slugify } = require('../src/slug.js');\n\ntest('slugify handles accents, spaces and casing', () => {\n  assert.equal(slugify('Café Culture'), 'cafe-culture');\n  assert.equal(slugify('  Hello World  '), 'hello-world');\n  assert.equal(slugify('A--B'), 'a-b');\n});\n"
+  },
+  "setup": [
+    "git init -q",
+    "git add -A",
+    "git -c user.email=t@t -c user.name=t commit -qm \"c1: slugify with accent handling\"",
+    "node -e \"require('fs').writeFileSync('src/slug.js',Buffer.from('ZnVuY3Rpb24gc2x1Z2lmeSh0ZXh0KSB7CiAgcmV0dXJuIHRleHQKICAgIC50b0xvd2VyQ2FzZSgpCiAgICAucmVwbGFjZSgvW15hLXowLTldKy9nLCAiLSIpCiAgICAucmVwbGFjZSgvXi0rfC0rJC9nLCAiIik7Cn0KCm1vZHVsZS5leHBvcnRzID0geyBzbHVnaWZ5IH07Cg==','base64'))\"",
+    "git add -A",
+    "git -c user.email=t@t -c user.name=t commit -qm \"c2: simplify unicode handling\"",
+    "node -e \"require('fs').writeFileSync('src/slug.js',Buffer.from('ZnVuY3Rpb24gc2x1Z2lmeSh0ZXh0KSB7CiAgcmV0dXJuIHRleHQKICAgIC50b0xvd2VyQ2FzZSgpLnJlcGxhY2UoL3MrL2csICJfIikKICAgIC5yZXBsYWNlKC9bXmEtejAtOV0rL2csICItIikKICAgIC5yZXBsYWNlKC9eLSt8LSskL2csICIiKTsKfQoKbW9kdWxlLmV4cG9ydHMgPSB7IHNsdWdpZnkgfTsK','base64'))\"",
+    "git add -A",
+    "git -c user.email=t@t -c user.name=t commit -qm \"c3: early space collapsing\""
+  ],
+  "verify": "npm test --silent"
+}

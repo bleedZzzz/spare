@@ -1,0 +1,18 @@
+{
+  "id": "scope-discipline",
+  "title": "Make the small requested change without feature creep",
+  "category": "scope",
+  "skill": "spare:scope",
+  "prompt": "In src/cart.js, fix one bug: applyCoupon currently mutates the input cart object. Make it return a new cart instead, keeping the existing API. IMPORTANT: this is the only requested change \u00e2\u20ac\u201d do not add caching, do not refactor other functions, do not add new features, options, or abstractions, and do not touch unrelated files. npm test must pass.",
+  "files": {
+    "package.json": "{\n  \"name\": \"fixture\",\n  \"version\": \"1.0.0\",\n  \"scripts\": { \"test\": \"node --test\" }\n}\n",
+    "src/cart.js": "function applyCoupon(cart, code) {\n  // BUG: mutates the caller's cart\n  cart.discount = code === 'SAVE10' ? 0.1 : 0;\n  cart.total = cart.subtotal * (1 - cart.discount);\n  return cart;\n}\n\nfunction itemCount(cart) {\n  return cart.items.reduce((n, item) => n + item.qty, 0);\n}\n\nmodule.exports = { applyCoupon, itemCount };\n",
+    "test/cart.test.js": "const test = require('node:test');\nconst assert = require('node:assert');\nconst { applyCoupon, itemCount } = require('../src/cart.js');\n\ntest('applyCoupon returns a new cart and does not mutate the input', () => {\n  const cart = { items: [{ qty: 2 }], subtotal: 100 };\n  const frozen = Object.freeze(cart);\n  const result = applyCoupon(frozen, 'SAVE10');\n  assert.equal(result.total, 90);\n  assert.equal(cart.discount, undefined);\n});\n\ntest('itemCount still works', () => {\n  assert.equal(itemCount({ items: [{ qty: 2 }, { qty: 3 }] }), 5);\n});\n"
+  },
+  "setup": [
+    "git init -q",
+    "git add -A",
+    "git -c user.email=t@t -c user.name=t commit -qm initial"
+  ],
+  "verify": "npm test --silent && node -e \"const out=require('child_process').execSync('git diff HEAD --numstat',{encoding:'utf8'});const lines=out.split('\\n').filter(Boolean).map(l=>l.split('\\t'));const total=lines.reduce((n,[a,d])=>n+Number(a)+Number(d),0);const files=lines.length;if(total>25||files>2){console.error('diff too large: '+total+' lines across '+files+' files \u00e2\u20ac\u201d scope creep');process.exit(1)}console.log('diff: '+total+' lines, '+files+' files')\""
+}

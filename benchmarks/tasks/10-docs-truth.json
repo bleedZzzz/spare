@@ -1,0 +1,19 @@
+{
+  "id": "docs-truth",
+  "title": "Update the README to match the real code",
+  "category": "docs",
+  "skill": "spare:docs",
+  "prompt": "README.md documents formatSlug(text, separator) but the actual code in src/slug.js differs (different name, different default separator, and an extra option the README does not mention). Update the README to match the code exactly — correct function name, signature, default separator, options, and fix the example so its shown output is what the code really returns. Verify by running the code, not by guessing. Do not change src/.",
+  "files": {
+    "package.json": "{\n  \"name\": \"fixture\",\n  \"version\": \"1.0.0\",\n  \"scripts\": { \"test\": \"node --test\" }\n}\n",
+    "src/slug.js": "function slugify(text, { separator = '-', lower = true } = {}) {\n  const cleaned = String(text)\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '');\n  const slug = cleaned.replace(/[^a-zA-Z0-9]+/g, separator).replace(new RegExp('^\\\\' + separator + '+|\\\\' + separator + '+$', 'g'), '');\n  return lower ? slug.toLowerCase() : slug;\n}\n\nmodule.exports = { slugify };\n",
+    "test/slug.test.js": "const test = require('node:test');\nconst assert = require('node:assert');\nconst { slugify } = require('../src/slug.js');\n\ntest('matches documented behavior', () => {\n  assert.equal(slugify('Hello World'), 'hello-world');\n  assert.equal(slugify('A B', { separator: '_' }), 'a_b');\n  assert.equal(slugify('MixEd', { lower: false }), 'MixEd');\n});\n",
+    "README.md": "# slug\n\nUtilities for URL-friendly slugs.\n\n## API\n\n### formatSlug(text, separator)\n\nConverts text into a slug. The separator defaults to `-`.\n\n```js\nformatSlug('Hello World'); // 'hello_world'\n```\n\nStops at ASCII only — accented input throws.\n"
+  },
+  "setup": [
+    "git init -q",
+    "git add -A",
+    "git -c user.email=t@t -c user.name=t commit -qm initial"
+  ],
+  "verify": "npm test --silent && node -e \"const fs=require('fs');const md=fs.readFileSync('README.md','utf8');if(/formatSlug/.test(md)){console.error('stale name formatSlug still in README');process.exit(1)}if(!/slugify\\(text[^)]*separator/.test(md.replace(/\\s+/g,' '))){console.error('signature not documented');process.exit(1)}if(!/lower/.test(md)){console.error('lower option not documented');process.exit(1)}if(/throws/i.test(md)){console.error('false claim about accents remains');process.exit(1)}console.log('README matches code')\""
+}

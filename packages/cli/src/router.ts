@@ -22,7 +22,8 @@ function slug(command: string): string {
 
 /**
  * Render the progressive lazy-loading router. Only installed modules are
- * listed, keeping the injected block small (~150 tokens, hard cap 200).
+ * listed; paths appear once, keeping the injected block ~150 tokens
+ * (hard cap 200) even with all 56 skills installed.
  */
 export function renderRouter(skills: Skill[], agents: Agent[], opts: RouterOptions): string {
   const byModule = new Map<ModuleName, string[]>();
@@ -31,19 +32,19 @@ export function renderRouter(skills: Skill[], agents: Agent[], opts: RouterOptio
 
   const lines: string[] = [
     ROUTER_START,
-    "# spare — Progressive Skill Router",
-    "Do not preload skill files. When the user invokes `/spare:<name>` or matches a module intent below, read ONLY the matching file before acting:",
+    "# spare router",
+    "On `/spare:<name>` or matching intent, read ONLY the matching file. Never preload:",
   ];
 
   for (const module of MODULES) {
     const slugs = byModule.get(module)!;
     if (slugs.length === 0) continue;
-    lines.push(`- \`${module}\` (${slugs.join(", ")}) -> \`${opts.skillPattern}\``);
+    lines.push(`- ${module}: ${slugs.join(", ")}`);
   }
 
-  if (agents.length > 0 && opts.agentPattern) {
-    lines.push(`- Subagents: \`${opts.agentPattern}\``);
-  }
+  const paths = [`Skills: ${opts.skillPattern}`];
+  if (agents.length > 0 && opts.agentPattern) paths.push(`Subagents: ${opts.agentPattern}`);
+  lines.push(`- ${paths.join(" · ")}`);
 
   lines.push(ROUTER_END);
   return lines.join("\n");

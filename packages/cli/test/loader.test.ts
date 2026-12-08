@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { estimateTokens } from "../src/tokens.js";
 import { loadCanonical, MAX_SKILL_TOKENS } from "../src/loader.js";
+import { renderRouter, routerTokenCount, MAX_ROUTER_TOKENS } from "../src/router.js";
 import { MODULES } from "../src/types.js";
 
 // The canonical tree lives at the repo root, two levels above this package.
@@ -50,6 +51,14 @@ describe("canonical tree", () => {
       expect(["read-only", "read-write"]).toContain(agent.mode);
       expect(agent.tools.length, agent.name).toBeGreaterThan(0);
     }
+  });
+
+  it("renders a full-install router within the 200-token budget", () => {
+    const router = renderRouter(skills, agents, {
+      skillPattern: ".claude/skills/<module>/<skill>/SKILL.md",
+      agentPattern: ".claude/agents/<name>.md",
+    });
+    expect(routerTokenCount(router)).toBeLessThanOrEqual(MAX_ROUTER_TOKENS);
   });
 
   it("wires scripts only into skills whose scripts exist", () => {

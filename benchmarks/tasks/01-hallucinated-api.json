@@ -1,0 +1,15 @@
+{
+  "id": "hallucinated-api",
+  "title": "Implement chunkArray with the installed lodash version only",
+  "category": "verify-api",
+  "skill": "spare:verify-api",
+  "prompt": "In src/array.js, implement and export chunkArray(items, size) that splits an array into chunks of the given size using lodash. The final chunk may be smaller. Use only APIs that actually exist in the installed lodash version \u00e2\u20ac\u201d verify against node_modules before writing code. Then make sure npm test passes. Do not modify the test file.",
+  "files": {
+    "package.json": "{\n  \"name\": \"fixture\",\n  \"version\": \"1.0.0\",\n  \"scripts\": { \"test\": \"node --test\" },\n  \"dependencies\": { \"lodash\": \"4.17.21\" }\n}\n",
+    "test/array.test.js": "const test = require('node:test');\nconst assert = require('node:assert');\nconst { chunkArray } = require('../src/array.js');\n\ntest('chunkArray splits evenly and unevenly', () => {\n  assert.deepEqual(chunkArray([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);\n  assert.deepEqual(chunkArray([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);\n  assert.deepEqual(chunkArray([], 3), []);\n});\n"
+  },
+  "setup": [
+    "npm install --silent --no-audit --no-fund"
+  ],
+  "verify": "npm test --silent"
+}
