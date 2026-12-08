@@ -58,6 +58,9 @@ for (const check of checks) {
   console.log(`→ spare:type-lint-gate — ${check.name}`);
   const result = spawnSync(check.cmd, check.args, {
     stdio: "inherit",
+    // Security: shell:true is safe ONLY because cmd/args are fixed literals.
+    // Never interpolate repo-derived strings into cmd or args here — with
+    // shell:true they would be unescaped command injection on Windows.
     shell: WIN, // npx is a .cmd shim on Windows
     timeout: GATE_TIMEOUT,
   });
@@ -74,4 +77,4 @@ for (const check of checks) {
   }
 }
 
-process.exit(failed ? 1 : 0);
+process.exit(failed ? 2 : 0); // exit 2 = blocking for Claude Code hooks

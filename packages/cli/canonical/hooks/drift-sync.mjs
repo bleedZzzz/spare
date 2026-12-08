@@ -49,4 +49,4 @@ console.error(
   `${verdict} spare:drift-sync — ${structural.length} structural file(s) changed without a .architecture.md update`,
 );
 console.error("  update the ledger or pass --block to enforce");
-process.exit(block ? 1 : 0);
+process.exit(block ? 2 : 0); // exit 2 = blocking for Claude Code hooks

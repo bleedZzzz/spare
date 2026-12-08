@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 
 const PATTERNS = [
-  ["aws-access-key", /AKIA[0-9A-Z]{16}/],
+  ["aws-access-key", /(?:AKIA|ASIA)[0-9A-Z]{16}/],
   ["private-key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
   ["jwt", /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/],
   ["slack-token", /xox[abprs]-[A-Za-z0-9-]{10,}/],
@@ -11,6 +11,14 @@ const PATTERNS = [
   [
     "generic-secret",
     /\b(api[_-]?key|secret|token|password|passwd|pwd)\b\s*[:=]\s*["'][^"'\s]{8,}["']/i,
+  ],
+  [
+    // unquoted dotenv/ini style: KEY=value with a secret-bearing key name.
+    // Underscore-tolerant (\bsecret\b never matches inside AWS_SECRET_ACCESS_KEY,
+    // because _ is a word character). Value must contain a digit to keep
+    // prose/config identifiers out; calls like process.env.X are excluded.
+    "dotenv-secret",
+    /\b(?:aws[_-]?secret[_-]?access[_-]?key|secret[_-]?access[_-]?key|client[_-]?secret|api[_-]?key|apikey|auth[_-]?token|access[_-]?token|private[_-]?token|refresh[_-]?token|github[_-]?token|slack[_-]?token|[_-]?secret|[_-]?password|[_-]?passwd)\b\s*[:=]\s*(?!\s*["']?(?:process|config|env|getenv)\b[.\s(])(?=[^\s"']*\d)[^\s"']{10,}/i,
   ],
 ];
 
@@ -70,7 +78,7 @@ if (findings.length > 0) {
   console.error(`✗ spare:secret-scan — ${findings.length} suspected secret(s) staged:`);
   console.error(findings.join("\n"));
   console.error("  add `# spare:allow-secret` to a false positive, or remove the secret");
-  process.exit(1);
+  process.exit(2); // exit 2 = blocking for Claude Code hooks; 1 only informs
 }
 
 console.log("✓ spare:secret-scan — staged diff clean");

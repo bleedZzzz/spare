@@ -75,6 +75,7 @@ if (pkgDir) {
     const found = [];
     walk(pkgDir, ".d.ts", found, 200);
     walk(pkgDir, ".d.mts", found, 200);
+    walk(pkgDir, ".d.cts", found, 200);
     typeFiles = found;
   }
 }
@@ -131,6 +132,24 @@ for (const file of typeFiles) {
 function resolveSpecifier(spec, fromFile) {
   if (spec.startsWith(".")) {
     const resolved = path.resolve(path.dirname(fromFile), spec);
+    // Security: a relative specifier is attacker-controlled content from the
+    // declaring package's types. Contain it inside the nearest node_modules
+    // root so a crafted `export { x } from "../../../.env"` can never make us
+    // read (and echo) files outside the dependency tree.
+    let dir = path.dirname(fromFile);
+    let nmRoot = null;
+    while (true) {
+      if (path.basename(dir) === "node_modules") {
+        nmRoot = dir;
+        break;
+      }
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+    if (!nmRoot) return null;
+    const rel = path.relative(nmRoot, resolved);
+    if (rel.startsWith("..") || path.isAbsolute(rel)) return null;
     return existsSync(resolved) ? resolved : null;
   }
   let dir = path.dirname(fromFile);
@@ -145,9 +164,14 @@ function resolveSpecifier(spec, fromFile) {
   }
 }
 
+const TYPE_FILE = /\.(d\.ts|d\.mts|d\.cts)$/;
+
 function typeFilesFor(target) {
   if (!target) return [];
-  if (statSync(target).isFile()) return [target];
+  if (statSync(target).isFile()) {
+    // Security: only declaration files are ever read via re-export following
+    return TYPE_FILE.test(target) ? [target] : [];
+  }
   let files = [];
   try {
     const manifest = JSON.parse(readFileSync(path.join(target, "package.json"), "utf8"));
@@ -160,6 +184,7 @@ function typeFilesFor(target) {
   if (files.length === 0) {
     walk(target, ".d.ts", files, 100);
     walk(target, ".d.mts", files, 100);
+    walk(target, ".d.cts", files, 100);
   }
   return files;
 }

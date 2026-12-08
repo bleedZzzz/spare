@@ -91,6 +91,11 @@ markers, `settings.json` hooks are unioned with existing entries, and
 (Superpowers, Ponytail, personal rules) survive installs and upgrades —
 covered by tests.
 
+Consent: installing spare means its hooks run without Claude Code's usual
+per-command approval — `npm test` executes automatically at every Stop, and
+`git commit` commands trigger a secret scan. That enforcement is the point;
+don't install spare into a repository whose scripts you don't trust.
+
 ## License
 
 MIT

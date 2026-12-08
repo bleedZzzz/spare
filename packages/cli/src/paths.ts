@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** CLI version, kept in step with packages/cli/package.json. */
-export const VERSION = "0.1.1";
+export const VERSION = "0.1.2";
 
 /**
  * Locate the canonical tree (skills/, agents/, hooks/, scripts/) that ships

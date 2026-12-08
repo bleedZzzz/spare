@@ -173,6 +173,17 @@ export function applyPlan(
 
   for (const file of plan.files) {
     const target = path.join(root, file.path);
+    // Security: never follow symlinks. A planted link (e.g. .claude/settings.json
+    // -> ~/.claude/settings.json) would redirect a project-scoped install into
+    // user-global config. Preserve and report, like any other user-owned file.
+    try {
+      if (fs.lstatSync(target).isSymbolicLink()) {
+        result.skipped.push(file.path);
+        continue;
+      }
+    } catch {
+      // not present — normal install path
+    }
     const existing = readIfExists(target);
 
     if (file.merge === "router") {

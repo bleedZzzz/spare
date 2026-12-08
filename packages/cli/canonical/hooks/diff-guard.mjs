@@ -41,7 +41,7 @@ if (lines > maxLines || files.length > maxFiles) {
   if (files.length > maxFiles) reasons.push(`${files.length} files (limit ${maxFiles})`);
   console.error(`${verdict} spare:diff-guard — ${reasons.join(", ")}`);
   console.error("  split the change or raise the limit with --max-lines/--max-files");
-  process.exit(block ? 1 : 0);
+  process.exit(block ? 2 : 0); // exit 2 = blocking for Claude Code hooks
 }
 
 console.log(`✓ spare:diff-guard — ${lines} lines across ${files.length} files`);

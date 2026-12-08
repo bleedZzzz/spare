@@ -43,6 +43,9 @@ if (!runner) {
 console.log(`→ spare:test-gate — running ${runner.via}`);
 const result = spawnSync(runner.cmd, runner.args, {
   stdio: "inherit",
+  // Security: shell:true is safe ONLY because cmd/args are fixed literals.
+  // Never interpolate repo-derived strings into cmd or args here — with
+  // shell:true they would be unescaped command injection on Windows.
   shell: WIN, // npm/pnpm are .cmd shims on Windows
   timeout: GATE_TIMEOUT,
 });
@@ -50,10 +53,10 @@ if (result.status === null || result.error?.signal === "SIGTERM" || result.signa
   // spawnSync timeout or external kill — on Windows the killed shell may not
   // surface a signal, so a null status is treated as the timeout case
   console.error(`✗ spare:test-gate — timed out or terminated after ${Math.round(GATE_TIMEOUT / 1000)}s`);
-  process.exit(1);
+  process.exit(2); // exit 2 = blocking for Claude Code hooks
 }
 if (result.status !== 0) {
   console.error(`✗ spare:test-gate — tests failed (exit ${result.status ?? 1})`);
-  process.exit(result.status ?? 1);
+  process.exit(2); // exit 2 = blocking for Claude Code hooks
 }
 console.log("✓ spare:test-gate — tests pass");

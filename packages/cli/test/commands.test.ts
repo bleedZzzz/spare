@@ -97,6 +97,26 @@ describe("init", () => {
     expect(result.skipped).toContain(".claude/settings.json");
     expect(fs.readFileSync(path.join(root, ".claude/settings.json"), "utf8")).toBe("{ broken json !!");
   });
+
+  it("never follows symlinked targets (F-4)", (t) => {
+    const outside = path.join(os.tmpdir(), `spare-outside-${Date.now()}.json`);
+    fs.writeFileSync(outside, "{\"user\":\"global-config\"}");
+    fs.mkdirSync(path.join(root, ".claude"), { recursive: true });
+    const link = path.join(root, ".claude", "settings.json");
+    try {
+      fs.symlinkSync(outside, link, "file");
+    } catch {
+      // Windows without Developer Mode/admin cannot create file symlinks
+      t.skip();
+      return;
+    }
+
+    const { result } = install({ filter: MINIMAL });
+    expect(result.skipped).toContain(".claude/settings.json");
+    // the global-config file the link pointed at must be untouched
+    expect(fs.readFileSync(outside, "utf8")).toBe("{\"user\":\"global-config\"}");
+    fs.rmSync(outside, { force: true });
+  });
 });
 
 describe("add", () => {

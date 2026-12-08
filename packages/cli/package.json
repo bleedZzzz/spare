@@ -1,6 +1,6 @@
 {
   "name": "@sparecli/spare",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Whisper-quiet engineering skills for AI coding harnesses. Write once, compile everywhere.",
   "type": "module",
   "license": "MIT",
