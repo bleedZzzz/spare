@@ -184,7 +184,9 @@ export function applyPlan(
       try {
         file.contents = `${mergeSettings(existing, file.contents)}\n`;
       } catch {
-        // unparseable user settings — overwrite is the only safe move
+        // unparseable user settings — preserve the file, never clobber user data
+        result.skipped.push(file.path);
+        continue;
       }
     }
 

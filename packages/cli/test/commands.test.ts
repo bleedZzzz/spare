@@ -89,6 +89,14 @@ describe("init", () => {
     expect(settings.model).toBe("sonnet");
     expect(settings.hooks.PreToolUse).toBeDefined();
   });
+
+  it("preserves an unparseable settings.json instead of clobbering it", () => {
+    fs.mkdirSync(path.join(root, ".claude"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".claude/settings.json"), "{ broken json !!");
+    const { result } = install({ filter: MINIMAL });
+    expect(result.skipped).toContain(".claude/settings.json");
+    expect(fs.readFileSync(path.join(root, ".claude/settings.json"), "utf8")).toBe("{ broken json !!");
+  });
 });
 
 describe("add", () => {
