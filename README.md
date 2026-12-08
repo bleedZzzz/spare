@@ -9,20 +9,20 @@ of tokens of preloaded prompts. Deterministic hooks (test gates, secret
 scanning, diff limits) are enforced by code, not by asking nicely.
 
 ```
-npx @spare/spare init
+npx @sparecli/spare init
 ```
 
 ## Install channels
 
 | Harness | Install |
 | :--- | :--- |
-| Any (auto-detect) | `npx @spare/spare init` |
+| Any (auto-detect) | `npx @sparecli/spare init` |
 | Claude Code | `/plugin marketplace add bleedZzzz/spare` → `/plugin install spare` |
-| Cursor IDE | `/add-plugin spare` or `npx @spare/spare init` |
-| Codex CLI | `npx @spare/spare init --harness codex` |
+| Cursor IDE | `/add-plugin spare` or `npx @sparecli/spare init` |
+| Codex CLI | `npx @sparecli/spare init --harness codex` |
 | Gemini CLI | `gemini extensions install https://github.com/bleedZzzz/spare` |
-| OpenCode | `npx @spare/spare init --harness opencode` |
-| Windsurf | `npx @spare/spare init --harness windsurf` |
+| OpenCode | `npx @sparecli/spare init --harness opencode` |
+| Windsurf | `npx @sparecli/spare init --harness windsurf` |
 | Universal registry | `npx skills add bleedZzzz/spare` |
 
 ## The seven modules
@@ -45,11 +45,11 @@ Presets: `minimal` (core + verify), `full-stack`, `security-first`,
 `vanguard`, or all 56.
 
 ```sh
-npx @spare/spare init --preset security-first
-npx @spare/spare add sentinel tdd
-npx @spare/spare upgrade      # non-destructive: local edits are preserved
-npx @spare/spare doctor       # audit the install
-npx @spare/spare list         # what is available and installed
+npx @sparecli/spare init --preset security-first
+npx @sparecli/spare add sentinel tdd
+npx @sparecli/spare upgrade      # non-destructive: local edits are preserved
+npx @sparecli/spare doctor       # audit the install
+npx @sparecli/spare list         # what is available and installed
 ```
 
 ## Architecture
@@ -57,7 +57,7 @@ npx @spare/spare list         # what is available and installed
 ```text
                 canonical source (skills/ agents/ hooks/ scripts/)
                                   |
-                    packages/cli  (@spare/spare)
+                    packages/cli  (@sparecli/spare)
           detect -> loader -> router -> adapters
                                   |
    Claude Code  Cursor  Codex  Gemini CLI  OpenCode  Windsurf

@@ -3,7 +3,7 @@
 ## 1. Executive Summary & Identity
 
 * **Brand Name:** `spare` (always lowercase in branding, CLI output, and slash commands)
-* **npm CLI Package:** `@spare/spare` (invoked via `npx @spare/spare init`)
+* **npm CLI Package:** `@sparecli/spare` (invoked via `npx @sparecli/spare init`)
 * **Slash Namespace:** `/spare:<skill>` (e.g., `/spare:sentinel`, `/spare:chronicle`, `/spare:verify-api`)
 * **Design Philosophy:** Whisper-quiet, minimalist, Swiss-typography precision (inspired by Linear, Biome, Ghostty, and Zed). Zero emoji clutter in code, CLI output, or documentation. Uses crisp Unicode indicators (`✓`, `✗`, `→`, `·`, `─`) and muted terminal colors.
 * **License:** MIT
@@ -27,7 +27,7 @@
         └─────────┬─────────┴────────┬─────────┴─────────┬─────────┘
                   └──────────────────┼───────────────────┘
                                      ▼
-                    packages/cli (@spare/spare)
+                    packages/cli (@sparecli/spare)
            ┌─────────────────────────────────────────────┐
            │ 1. detect.ts  -> Finds harnesses & stack    │
            │ 2. loader.ts  -> Parses & validates YAML/MD │
@@ -45,14 +45,14 @@ Claude Code     Cursor IDE     Codex CLI     Gemini CLI     OpenCode      Windsu
 
 | Platform / Harness | Native Install Command | Manifest / Target |
 | :--- | :--- | :--- |
-| **Universal CLI (All Harnesses)** | `npx @spare/spare init` | Auto-detects & compiles to all local tools |
+| **Universal CLI (All Harnesses)** | `npx @sparecli/spare init` | Auto-detects & compiles to all local tools |
 | **Universal Skills Registry** | `npx skills add bleedZzzz/spare` | Root `skills/` (`SKILL.md` open standard) |
 | **Claude Code** | `/plugin marketplace add bleedZzzz/spare` → `/plugin install spare` | `.claude-plugin/marketplace.json` & `.claude-plugin/plugin.json` |
-| **Cursor IDE** | `/add-plugin spare` (or `npx @spare/spare init`) | `.cursor-plugin/plugin.json` & `.cursor/rules/*.mdc` |
+| **Cursor IDE** | `/add-plugin spare` (or `npx @sparecli/spare init`) | `.cursor-plugin/plugin.json` & `.cursor/rules/*.mdc` |
 | **Gemini CLI** | `gemini extensions install https://github.com/bleedZzzz/spare` | `gemini-extension.json` & `.gemini/commands/*.toml` |
-| **Codex CLI** | `npx @spare/spare init --harness codex` | `AGENTS.md` & `.codex/skills/` |
-| **OpenCode** | `npx @spare/spare init --harness opencode` | `.opencode/skills/` |
-| **Windsurf** | `npx @spare/spare init --harness windsurf` | `.windsurf/rules/` |
+| **Codex CLI** | `npx @sparecli/spare init --harness codex` | `AGENTS.md` & `.codex/skills/` |
+| **OpenCode** | `npx @sparecli/spare init --harness opencode` | `.opencode/skills/` |
+| **Windsurf** | `npx @sparecli/spare init --harness windsurf` | `.windsurf/rules/` |
 
 ---
 
@@ -84,7 +84,7 @@ spare/
 │   └── plugin.json                 # Native Cursor Marketplace plugin manifest
 ├── packages/
 │   └── cli/
-│       ├── package.json            # name: "@spare/spare", publishConfig: { access: "public" }
+│       ├── package.json            # name: "@sparecli/spare", publishConfig: { access: "public" }
 │       ├── tsconfig.json
 │       ├── tsup.config.ts
 │       ├── src/
@@ -230,10 +230,10 @@ Do not preload skill files. When the user invokes `/spare:<name>` or matches a m
 
 ### Phase 1: Monorepo & CLI Core
 1. Initialize root `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `LICENSE`, `.gitignore`.
-2. Scaffold `packages/cli` (`name: "@spare/spare"`, `publishConfig: { "access": "public" }`) with `commander`, `@clack/prompts`, `picocolors`, `gray-matter`, `tsup`, `vitest`.
+2. Scaffold `packages/cli` (`name: "@sparecli/spare"`, `publishConfig: { "access": "public" }`) with `commander`, `@clack/prompts`, `picocolors`, `gray-matter`, `tsup`, `vitest`.
 3. Implement `types.ts`, `loader.ts`, `presets.ts`, `detect.ts`, and `router.ts`.
 4. Implement all 6 adapters (`claude.ts`, `cursor.ts`, `codex.ts`, `gemini.ts`, `opencode.ts`, `windsurf.ts`).
-5. **Gate 1:** `pnpm install && pnpm --filter @spare/spare build` exits `0`.
+5. **Gate 1:** `pnpm install && pnpm --filter @sparecli/spare build` exits `0`.
 
 ### Phase 2: Deterministic Hooks & Vanguard Companion Scripts
 1. Implement `hooks/run.mjs` and all 5 cross-platform Node.js hooks (`secret-scan.mjs`, `test-gate.mjs`, `diff-guard.mjs`, `type-lint-gate.mjs`, `drift-sync.mjs`).
@@ -255,7 +255,7 @@ Do not preload skill files. When the user invokes `/spare:<name>` or matches a m
 1. Build `benchmarks/runner.mjs`, `benchmarks/README.md`, `benchmarks/RESULTS.md`, and 10 standardized eval tasks in `benchmarks/tasks/`.
 2. Add `.github/workflows/ci.yml` testing Ubuntu, macOS, and Windows.
 3. Write a minimalist, high-craft `README.md` (covering all install channels, architecture, modules, and benchmarks) and `CONTRIBUTING.md`.
-4. **Gate 5:** Full `pnpm build && pnpm test` passes with zero errors. Publish publicly via `pnpm --filter @spare/spare publish --access public`.
+4. **Gate 5:** Full `pnpm build && pnpm test` passes with zero errors. Publish publicly via `pnpm --filter @sparecli/spare publish --access public`.
 
 ---
 

@@ -4,7 +4,7 @@ Repo: C:/Users/USER/OneDrive/Desktop/spare · branch: main
 Commits: Phase 1 622afd8 · Phase 2 1cf7a76 · Phase 3 977203c · Phase 4 08e9756 · Phase 5 b138a55
 
 ## What exists
-- Monorepo (pnpm) + packages/cli (@spare/spare): loader (600-token budget, validation),
+- Monorepo (pnpm) + packages/cli (@sparecli/spare): loader (600-token budget, validation),
   router (196 tokens full-install, 200 hard cap, idempotent markers), 6 adapters
   (claude/cursor/codex/gemini/opencode/windsurf), presets, detection.
 - Commands: init (clack TUI + --all/--preset/--harness/--yes/--dry-run), add, upgrade
@@ -32,12 +32,12 @@ Commits: Phase 1 622afd8 · Phase 2 1cf7a76 · Phase 3 977203c · Phase 4 08e975
 - RESULTS.md agent-run table intentionally unrecorded until reproducible runs.
 - gemini adapter skips subagents (no extension format for them).
 
-## Publish checklist for @spare/spare (not yet done)
+## Publish checklist for @sparecli/spare (not yet done)
 1. Create GitHub org/repo `bleedZzzz/spare`, push main.
 2. Verify CI green on all three OSes.
 3. Fill benchmarks RESULTS agent-run table (needs claude CLI availability).
-4. `npm login`, then `pnpm --filter @spare/spare publish --access public`
+4. `npm login`, then `pnpm --filter @sparecli/spare publish --access public`
    (files: dist + canonical — canonical ships the skill tree).
-5. After publish: test `npx @spare/spare init --dry-run` in a scratch project.
+5. After publish: test `npx @sparecli/spare init --dry-run` in a scratch project.
 6. Register on Claude marketplace (`/plugin marketplace add bleedZzzz/spare`),
    Cursor (`/add-plugin spare`), and skills registry.

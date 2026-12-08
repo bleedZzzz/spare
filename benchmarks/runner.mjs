@@ -72,7 +72,7 @@ function runTask(task, args) {
     }
 
     if (args.mode === "spare") {
-      const cli = process.env.SPARE_BIN ?? "npx @spare/spare";
+      const cli = process.env.SPARE_BIN ?? "npx @sparecli/spare";
       const init = run(`${cli} init --all --yes`, dir);
       if (init.status !== 0) {
         record.error = `spare init failed\n${init.stderr}`;

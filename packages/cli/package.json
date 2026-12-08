@@ -1,5 +1,5 @@
 {
-  "name": "@spare/spare",
+  "name": "@sparecli/spare",
   "version": "0.1.0",
   "description": "Whisper-quiet engineering skills for AI coding harnesses. Write once, compile everywhere.",
   "type": "module",
