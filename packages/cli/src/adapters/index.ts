@@ -36,7 +36,12 @@ export function serializeSkill(skill: Skill): string {
     description: skill.description,
     triggers: skill.triggers,
   };
-  if (skill.hooks?.pre || skill.hooks?.post) data.hooks = skill.hooks;
+  if (skill.hooks?.pre || skill.hooks?.post) {
+    const hooks: Record<string, string> = {};
+    if (skill.hooks.pre) hooks.pre = skill.hooks.pre;
+    if (skill.hooks.post) hooks.post = skill.hooks.post;
+    data.hooks = hooks;
+  }
   if (skill.script) data.script = skill.script;
   return matter.stringify(skill.body, data);
 }

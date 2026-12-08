@@ -8,6 +8,7 @@ import {
   type LoadResult,
   type ModuleName,
   type Skill,
+  type SkillHooks,
 } from "./types.js";
 
 export const MAX_SKILL_TOKENS = 600;
@@ -60,14 +61,13 @@ export function parseSkill(raw: string, filePath: string): { skill?: Skill; erro
   }
 
   const hooksData = data.hooks;
-  const hooks =
-    isRecord(hooksData) &&
-    (typeof hooksData.pre === "string" || typeof hooksData.post === "string")
-      ? {
-          pre: typeof hooksData.pre === "string" ? hooksData.pre : undefined,
-          post: typeof hooksData.post === "string" ? hooksData.post : undefined,
-        }
-      : undefined;
+  let hooks: SkillHooks | undefined;
+  if (isRecord(hooksData)) {
+    hooks = {};
+    if (typeof hooksData.pre === "string") hooks.pre = hooksData.pre;
+    if (typeof hooksData.post === "string") hooks.post = hooksData.post;
+    if (Object.keys(hooks).length === 0) hooks = undefined;
+  }
 
   return {
     skill: {

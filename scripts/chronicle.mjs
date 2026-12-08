@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 
 function git(args) {
   try {
-    return execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    return execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["pipe", "pipe", "pipe"] });
   } catch {
     return "";
   }

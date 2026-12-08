@@ -17,14 +17,20 @@ const PATTERNS = [
 const PLACEHOLDER = /example|your[-_]|xxx|\*{3,}|dummy|changeme|<[^>]+>|test[-_]?(key|secret|token)/i;
 const ALLOW = "spare:allow-secret";
 
+function git(args) {
+  return execFileSync("git", args, {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+    stdio: ["pipe", "pipe", "pipe"], // keep git's stderr out of the user's terminal
+  });
+}
+
 function gitDiffStaged() {
   try {
-    return execFileSync("git", ["diff", "--cached", "-U0", "--no-color"], {
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-    });
+    git(["rev-parse", "--is-inside-work-tree"]);
+    return git(["diff", "--cached", "-U0", "--no-color"]);
   } catch {
-    return "";
+    return ""; // not a repository, or git unavailable
   }
 }
 

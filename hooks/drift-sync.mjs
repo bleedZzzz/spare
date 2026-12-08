@@ -13,6 +13,7 @@ let changed = [];
 try {
   changed = execFileSync("git", ["diff", "HEAD", "--name-only", "--no-color"], {
     encoding: "utf8",
+    stdio: ["pipe", "pipe", "pipe"],
   })
     .split("\n")
     .map((line) => line.trim().replaceAll("\\", "/"))

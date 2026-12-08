@@ -17,6 +17,7 @@ try {
   numstat = execFileSync("git", ["diff", "HEAD", "--numstat", "--no-color"], {
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
+    stdio: ["pipe", "pipe", "pipe"],
   });
 } catch {
   console.log("✓ spare:diff-guard — not a git repository, skipped");

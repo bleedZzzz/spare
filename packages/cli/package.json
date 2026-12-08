@@ -11,13 +11,14 @@
     "spare": "./dist/index.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "canonical"
   ],
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && node scripts/sync-canonical.mjs",
     "test": "vitest run",
     "lint": "tsc --noEmit"
   },
