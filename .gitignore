@@ -4,6 +4,11 @@ dist/
 /packages/*/coverage/
 *.log
 .DS_Store
+
+# local dogfood install (kept on disk, not committed)
+.spare/
+.codex/
+AGENTS.md
 .env
 .env.*
 !.env.example
