@@ -46,10 +46,10 @@ Claude Code     Cursor IDE     Codex CLI     Gemini CLI     OpenCode      Windsu
 | Platform / Harness | Native Install Command | Manifest / Target |
 | :--- | :--- | :--- |
 | **Universal CLI (All Harnesses)** | `npx @spare/spare init` | Auto-detects & compiles to all local tools |
-| **Universal Skills Registry** | `npx skills add <org>/spare` | Root `skills/` (`SKILL.md` open standard) |
-| **Claude Code** | `/plugin marketplace add <org>/spare` → `/plugin install spare` | `.claude-plugin/marketplace.json` & `.claude-plugin/plugin.json` |
+| **Universal Skills Registry** | `npx skills add bleedZzzz/spare` | Root `skills/` (`SKILL.md` open standard) |
+| **Claude Code** | `/plugin marketplace add bleedZzzz/spare` → `/plugin install spare` | `.claude-plugin/marketplace.json` & `.claude-plugin/plugin.json` |
 | **Cursor IDE** | `/add-plugin spare` (or `npx @spare/spare init`) | `.cursor-plugin/plugin.json` & `.cursor/rules/*.mdc` |
-| **Gemini CLI** | `gemini extensions install https://github.com/<org>/spare` | `gemini-extension.json` & `.gemini/commands/*.toml` |
+| **Gemini CLI** | `gemini extensions install https://github.com/bleedZzzz/spare` | `gemini-extension.json` & `.gemini/commands/*.toml` |
 | **Codex CLI** | `npx @spare/spare init --harness codex` | `AGENTS.md` & `.codex/skills/` |
 | **OpenCode** | `npx @spare/spare init --harness opencode` | `.opencode/skills/` |
 | **Windsurf** | `npx @spare/spare init --harness windsurf` | `.windsurf/rules/` |

@@ -4,6 +4,10 @@
   "description": "Whisper-quiet engineering skills for AI coding harnesses. Write once, compile everywhere.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bleedZzzz/spare.git"
+  },
   "engines": {
     "node": ">=18.0.0"
   },

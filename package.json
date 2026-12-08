@@ -3,6 +3,10 @@
   "private": true,
   "version": "0.1.0",
   "packageManager": "pnpm@10.19.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bleedZzzz/spare.git"
+  },
   "engines": {
     "node": ">=18.0.0"
   },

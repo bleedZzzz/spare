@@ -33,12 +33,11 @@ Commits: Phase 1 622afd8 · Phase 2 1cf7a76 · Phase 3 977203c · Phase 4 08e975
 - gemini adapter skips subagents (no extension format for them).
 
 ## Publish checklist for @spare/spare (not yet done)
-1. Create GitHub org/repo `<org>/spare`, push main.
+1. Create GitHub org/repo `bleedZzzz/spare`, push main.
 2. Verify CI green on all three OSes.
 3. Fill benchmarks RESULTS agent-run table (needs claude CLI availability).
-4. Replace `<org>/spare` placeholders in README + gemini manifest URL.
-5. `npm login`, then `pnpm --filter @spare/spare publish --access public`
+4. `npm login`, then `pnpm --filter @spare/spare publish --access public`
    (files: dist + canonical — canonical ships the skill tree).
-6. After publish: test `npx @spare/spare init --dry-run` in a scratch project.
-7. Register on Claude marketplace (`/plugin marketplace add <org>/spare`),
+5. After publish: test `npx @spare/spare init --dry-run` in a scratch project.
+6. Register on Claude marketplace (`/plugin marketplace add bleedZzzz/spare`),
    Cursor (`/add-plugin spare`), and skills registry.

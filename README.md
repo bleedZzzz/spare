@@ -17,13 +17,13 @@ npx @spare/spare init
 | Harness | Install |
 | :--- | :--- |
 | Any (auto-detect) | `npx @spare/spare init` |
-| Claude Code | `/plugin marketplace add <org>/spare` → `/plugin install spare` |
+| Claude Code | `/plugin marketplace add bleedZzzz/spare` → `/plugin install spare` |
 | Cursor IDE | `/add-plugin spare` or `npx @spare/spare init` |
 | Codex CLI | `npx @spare/spare init --harness codex` |
-| Gemini CLI | `gemini extensions install https://github.com/<org>/spare` |
+| Gemini CLI | `gemini extensions install https://github.com/bleedZzzz/spare` |
 | OpenCode | `npx @spare/spare init --harness opencode` |
 | Windsurf | `npx @spare/spare init --harness windsurf` |
-| Universal registry | `npx skills add <org>/spare` |
+| Universal registry | `npx skills add bleedZzzz/spare` |
 
 ## The seven modules
 
