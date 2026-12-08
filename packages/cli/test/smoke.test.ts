@@ -90,6 +90,15 @@ describe("canonical pipeline", () => {
     expect(twice).toContain("# My Notes");
   });
 
+  it("wires the claude settings to the spare hook runner", () => {
+    const { skills, agents } = loadCanonical(makeRoot());
+    const claude = ADAPTERS.find((a) => a.id === "claude")!;
+    const settings = claude.compile({ skills, agents, baseDir: "/" }).find((f) => f.path === ".claude/settings.json");
+    expect(settings).toBeDefined();
+    expect(settings!.contents).toContain(".spare/hooks/run.mjs secret-scan");
+    expect(settings!.contents).toContain(".spare/hooks/run.mjs test-gate");
+  });
+
   it("every adapter compiles files for the target harness", () => {
     const { skills, agents } = loadCanonical(makeRoot());
     const ctx = { skills, agents, baseDir: "/" };
